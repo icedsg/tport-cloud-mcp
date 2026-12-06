@@ -99,9 +99,9 @@ export const TOOLS: Tool[] = [
   {
     name: "resize_server",
     description: "Move a server or shared account to another plan of the same kind. Bigger: the difference for the " +
-      "days already paid is charged from the balance now. Smaller: the unused difference goes back, and only when " +
-      "the data fits in 80% of the new disk, and the server's installs must be in the new plan's fits. Then the new " +
-      "price applies. Scope servers:resize.",
+      "days already paid is charged from the balance now. Smaller: nothing goes back for the paid month, the lower " +
+      "price starts at the next renewal, and only when the data fits in 80% of the new disk; the server's installs " +
+      "must be in the new plan's fits. Scope servers:resize.",
     inputSchema: obj({ id: SERVER_ID, plan: str("The new plan id from list_plans") }, ["id", "plan"]),
     run: (api, a) => api.post(`/api/servers/${id(a.id)}/resize`, { plan: a.plan }),
   },
@@ -116,8 +116,9 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "delete_server",
-    description: "Delete a server or shared account and everything on it; unused days go back to the balance. " +
-      "Cannot be undone. Scope servers:delete.",
+    description: "Delete a server or shared account and everything on it. " +
+      "It keeps running to the end of its paid month (ends_at in the answer), then is removed; calling it again " +
+      "removes it at once. The paid month isn't refunded. Cannot be undone. Scope servers:delete.",
     inputSchema: obj({ id: SERVER_ID, confirm: str("The server's name, typed to confirm") }, ["id", "confirm"]),
     annotations: DESTROY,
     run: (api, a) => api.request("DELETE", `/api/servers/${id(a.id)}`, { body: { confirm: a.confirm } }),
@@ -159,8 +160,9 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "databases_delete",
-    description: "Delete a PostgreSQL cluster and its data; unused days go back to the balance. " +
-      "Cannot be undone. Scope databases:write.",
+    description: "Delete a PostgreSQL cluster and its data. " +
+      "It keeps running to the end of its paid month (ends_at in the answer), then is removed; calling it again " +
+      "removes it at once. The paid month isn't refunded. Cannot be undone. Scope databases:write.",
     inputSchema: obj({ id: CLUSTER_ID, confirm: str("The cluster's name, typed to confirm") }, ["id", "confirm"]),
     annotations: DESTROY,
     run: (api, a) => api.request("DELETE", `/api/clusters/${id(a.id)}`, { body: { confirm: a.confirm } }),
@@ -231,8 +233,8 @@ export const TOOLS: Tool[] = [
   {
     name: "data_resize",
     description: "Move a running database to another price for its engine and region. Bigger: the difference for the " +
-      "days already paid is charged from the balance now. Smaller: the unused difference goes back, and only when the " +
-      "data fits in 80% of the new disk. Some steps can't be done in place and answer 409; pick a smaller step. " +
+      "days already paid is charged from the balance now. Smaller: nothing goes back for the paid month, the lower " +
+      "price starts at the next renewal, and only when the data fits in 80% of the new disk. Some steps can't be done in place and answer 409; pick a smaller step. " +
       "extra_ram_mb changes the extra memory too (left out keeps it, 0 drops it); give the current price_cents " +
       "to change only the memory. Scope databases:write.",
     inputSchema: obj({ id: DATA_ID, price_cents: DATA_PRICE, extra_ram_mb: EXTRA_RAM }, ["id", "price_cents"]),
@@ -240,8 +242,9 @@ export const TOOLS: Tool[] = [
   },
   {
     name: "data_delete",
-    description: "Delete a managed database and its data; unused days go back to the balance. Cannot be undone. " +
-      "Scope databases:write.",
+    description: "Delete a managed database and its data. " +
+      "It keeps running to the end of its paid month (ends_at in the answer), then is removed; calling it again " +
+      "removes it at once. The paid month isn't refunded. Cannot be undone. Scope databases:write.",
     inputSchema: obj({ id: DATA_ID, confirm: str("The database's name, typed to confirm") }, ["id", "confirm"]),
     annotations: DESTROY,
     run: (api, a) => api.request("DELETE", `/api/data/services/${id(a.id)}`, { body: { confirm: a.confirm } }),

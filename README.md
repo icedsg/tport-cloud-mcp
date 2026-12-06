@@ -39,7 +39,7 @@ Claude Code: `claude mcp add tport-cloud -e TPORT_API_KEY=tpct_... -- npx -y tpo
 | `create_server` | Order a root server or shared account (charged from the balance) | `servers:create` |
 | `resize_server` | Move to another plan of the same kind | `servers:resize` |
 | `power` | Start, stop, restart | `servers:power` |
-| `delete_server` | Delete (typed name to confirm; unused days credited) | `servers:delete` |
+| `delete_server` | Delete (typed name to confirm; runs to the end of its paid month, again removes it now) | `servers:delete` |
 | `data_catalogue` | Database engines, add-ons, prices, sizes per region, availability | none |
 | `data_list`, `data_get` | Your managed databases, one in detail (the login, once) | `databases:read` |
 | `data_connections` | Who reached a database: IPs, first/last seen, connections, refused tries | `databases:read` |
